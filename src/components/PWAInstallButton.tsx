@@ -56,7 +56,7 @@ export function PWAInstallButton() {
 
             <div className="flex items-center gap-3">
               <img
-                src="/pwa-192x192.png"
+                src={`${import.meta.env.BASE_URL}pwa-192x192.png`}
                 alt="Q Branding tool"
                 className="h-12 w-12 rounded-xl shadow-md"
               />
