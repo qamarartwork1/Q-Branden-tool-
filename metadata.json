@@ -1,0 +1,6 @@
+{
+  "name": "مغسلة أولاد كتانه",
+  "description": "مغسلة أولاد كتانه لغسيل السجاد والبطاطين والسيارات والموتوسيكلات والاسكوتر مع خدمة توصيل في فيلمنج، الإسكندرية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
