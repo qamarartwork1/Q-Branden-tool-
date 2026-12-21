@@ -1,0 +1,29 @@
+name: Validate design brain branch
+
+on:
+  push:
+    branches:
+      - feature/design-brain
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install dependencies from the checked-in lockfile
+        run: bun install --frozen-lockfile
+      - name: Type-check
+        run: ./node_modules/.bin/tsc --noEmit
+      - name: Build app without deployment
+        run: ./node_modules/.bin/vite build
