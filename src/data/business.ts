@@ -12,6 +12,8 @@ export interface ServiceItem {
   ctaLabel: string;
 }
 
+const ASSET_BASE = import.meta.env.BASE_URL;
+
 export const SITE_CLOSED = true;
 
 export const BUSINESS = {
@@ -26,9 +28,9 @@ export const BUSINESS = {
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=' +
     encodeURIComponent('100 شارع مصطفى كامل بجوار البنك الأهلي فيلمنج الإسكندرية'),
-  cardImage: '/assets/aistudio/________________780cf3cc.jpg',
+  cardImage: `${ASSET_BASE}assets/aistudio/________________780cf3cc.jpg`,
   cardImageAlt: 'الكارت الرسمي لمغسلة أولاد كتانه — خلف 100 شارع مصطفى كامل بجوار البنك الأهلى فيلمنج — تليفون 01284481160',
-  cardImageFallback: '/assets/aistudio/________________141794c0.jpg',
+  cardImageFallback: `${ASSET_BASE}assets/aistudio/________________141794c0.jpg`,
 };
 
 export const SERVICES: ServiceItem[] = [
