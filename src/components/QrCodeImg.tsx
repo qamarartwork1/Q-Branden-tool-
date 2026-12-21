@@ -16,7 +16,7 @@ export function QrCodeImg({
   darkColor = '#0a2540',
   lightColor = '#ffffff',
   className = '',
-  alt = 'باركود واتساب مغسلة أولاد كتانه',
+  alt = 'رمز QR للرابط المحدد',
 }: QrCodeImgProps) {
   const [src, setSrc] = useState<string>('');
 

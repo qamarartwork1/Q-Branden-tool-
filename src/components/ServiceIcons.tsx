@@ -1,7 +1,4 @@
-/**
- * Minimal domain-specific inline SVG artwork matching the blue foam & clean
- * industrial aesthetic of مغسلة أولاد كتانه.
- */
+/** Optional service illustrations for the design studio. */
 
 export function CarpetArtwork() {
   return (

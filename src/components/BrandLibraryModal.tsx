@@ -92,7 +92,7 @@ export function BrandLibraryModal({
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
-    const label = newName.trim() || `${currentData.businessName} — هوية جديدة`;
+    const label = newName.trim() || (currentData.businessName.trim() ? `${currentData.businessName} — هوية جديدة` : 'هوية جديدة');
     onSaveNew(label, newCategory);
     setNewName('');
     flash(`تم حفظ "${label}" في مكتبة الهويات.`);
@@ -219,7 +219,7 @@ export function BrandLibraryModal({
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder={`اسم الهوية الجديدة (مثال: ${currentData.businessName} — عرض رمضان)`}
+              placeholder="مثال: هوية موسمية"
               className="min-h-[40px] min-w-[220px] flex-1 rounded-lg border border-wash-line bg-white px-3 text-sm font-medium text-wash-navy focus:border-wash-sky focus:outline-none"
             />
             <select
