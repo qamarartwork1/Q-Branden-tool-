@@ -87,6 +87,8 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { SignagePreview } from './components/SignagePreview';
 import { StudioArtboardFrame } from './components/StudioArtboardFrame';
 import { StudioProPanel } from './components/StudioProPanel';
+import { DesignBrainPanel } from './components/DesignBrainPanel';
+import { type DesignConcept, type ExportRoute } from './utils/designBrain';
 import { PrintLabWorkspace } from './components/PrintLabWorkspace';
 import {
   buildCardA4SheetDataUrl,
@@ -1123,6 +1125,30 @@ export default function App() {
             </button>
           </div>
         </div>
+
+        {mode !== 'print_lab' && (
+          <div className="mt-5">
+            <DesignBrainPanel
+              printSettings={printSettings}
+              onApply={(concept: DesignConcept) => {
+                pushHistory(false);
+                setData((prev) => ({ ...prev, ...concept.data }));
+                setTemplate(concept.template);
+                flashNotice(`تم تطبيق اتجاه ${concept.name}، ويمكنك متابعة تعديله.`);
+              }}
+              onRoute={(route: ExportRoute) => {
+                if (route.mode === 'poster') {
+                  setPosterFormat('a4');
+                  if (route.layout) setPosterLayout(route.layout as PosterLayoutId);
+                } else if (route.mode === 'signage' && route.layout) {
+                  setSignageLayout(route.layout as SignageLayoutId);
+                }
+                setMode(route.mode);
+                flashNotice(`تم فتح مسار ${route.label}. راجع المعاينة ثم صدّر الملف.`);
+              }}
+            />
+          </div>
+        )}
 
         {/* Workspace Grid or Print Mastering Lab */}
         {mode === 'print_lab' ? (
