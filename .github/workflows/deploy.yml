@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies from the checked-in lockfile
         run: bun install --frozen-lockfile
       - name: Build
-        run: ./node_modules/.bin/vite build --base=/Q-Branden-tool-/
+        run: ./node_modules/.bin/vite build
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
