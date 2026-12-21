@@ -7,8 +7,23 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 const APP_BASE = '/Q-Branden-tool-/';
 
+const SAFE_PUBLIC_FILES = [
+  'apple-touch-icon.png',
+  'icon.svg',
+  'pwa-192x192.png',
+  'pwa-512x512.png',
+  'pwa-maskable-512x512.png',
+];
+const safePublicDir = path.resolve(process.cwd(), 'node_modules', '.cache', 'q-branding-public');
+fs.rmSync(safePublicDir, {recursive: true, force: true});
+fs.mkdirSync(safePublicDir, {recursive: true});
+for (const file of SAFE_PUBLIC_FILES) {
+  fs.copyFileSync(path.resolve(process.cwd(), 'public', file), path.join(safePublicDir, file));
+}
+
 export default defineConfig(() => {
   return {
+    publicDir: safePublicDir,
     base: APP_BASE,
     plugins: [
       react(),
@@ -124,6 +139,7 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          fs.rmSync(safePublicDir, {recursive: true, force: true});
         },
       },
     ],
