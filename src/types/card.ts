@@ -771,16 +771,18 @@ export interface TemplateMeta {
   swatchAccent: string;
 }
 
+const assetUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`;
+
 export const STUDIO_IMAGES = {
-  heroWash: '/src/assets/images/poster_hero_wash_1797809684737.jpg',
-  carpet: '/assets/aistudio/file_00000000c594820aa7c761633c23a667_de17bd91.png',
-  carpetVan: '/assets/aistudio/file_000000008db8820aaf5947c175c52db7_0fee4aa9.png',
-  carpetDeliver: '/assets/aistudio/file_000000001f40820a971555c686334a19_4bdcb149.png',
-  blanket: '/src/assets/images/service_blanket_photo_1797809684510.jpg',
-  car: '/src/assets/images/service_car_photo_1797809685591.jpg',
-  scooter: '/src/assets/images/service_scooter_photo_1797809686170.jpg',
-  posterSplashHero: '/assets/aistudio/file_0000000072ac820aa44036c5b65757ec_487f0d0f.png',
-  posterSplashQr: '/assets/aistudio/file_00000000ca68820a8ff051e3f3fb2743_57f0355c.png',
+  heroWash: assetUrl('src/assets/images/poster_hero_wash_1797809684737.jpg'),
+  carpet: assetUrl('assets/aistudio/file_00000000c594820aa7c761633c23a667_de17bd91.png'),
+  carpetVan: assetUrl('assets/aistudio/file_000000008db8820aaf5947c175c52db7_0fee4aa9.png'),
+  carpetDeliver: assetUrl('assets/aistudio/file_000000001f40820a971555c686334a19_4bdcb149.png'),
+  blanket: assetUrl('src/assets/images/service_blanket_photo_1797809684510.jpg'),
+  car: assetUrl('src/assets/images/service_car_photo_1797809685591.jpg'),
+  scooter: assetUrl('src/assets/images/service_scooter_photo_1797809686170.jpg'),
+  posterSplashHero: assetUrl('assets/aistudio/file_0000000072ac820aa44036c5b65757ec_487f0d0f.png'),
+  posterSplashQr: assetUrl('assets/aistudio/file_00000000ca68820a8ff051e3f3fb2743_57f0355c.png'),
 };
 
 /**
@@ -788,17 +790,17 @@ export const STUDIO_IMAGES = {
  * flagship poster collage (excludes the checkerboard RGB asset).
  */
 export const CUTOUT_IMAGES = {
-  technician: '/assets/aistudio/file_00000000d33081f5bb46e6cf2fbcf14b_99f6c2e7.png',
-  seats: '/assets/aistudio/file_00000000462081f5b38852c91d872457_139400a7.png',
-  blankets: '/assets/aistudio/file_00000000199481f5ac6edeb474533803_5e747697.png',
-  carpet: '/assets/aistudio/file_00000000e41881f5b368b37a20adac26_2e38d05a.png',
-  machine: '/assets/aistudio/file_00000000b97481f59929069bed5db2c1_7023498d.png',
-  waveSplash: '/assets/aistudio/file_00000000c5c481f5af25180e7c03d877_949d0733.png',
-  sprayGun: '/assets/aistudio/file_00000000106481f59a206502cee4c3e4_db07a73f.png',
-  bmwFoam: '/assets/aistudio/file_00000000fd3481f5807a88c33014aec5_6760fb81.png',
-  crownSplash: '/assets/aistudio/file_0000000047dc81f5bd3fa0c56d101d53_dbe2d13a.png',
-  motorcycle: '/assets/aistudio/file_00000000440881f581f7b5c6b54e844b_50a7abdf.png',
-  emblemDrop: '/assets/aistudio/file_00000000e68881f59d7e500627f2f408_8f057234.png',
+  technician: assetUrl('assets/aistudio/file_00000000d33081f5bb46e6cf2fbcf14b_99f6c2e7.png'),
+  seats: assetUrl('assets/aistudio/file_00000000462081f5b38852c91d872457_139400a7.png'),
+  blankets: assetUrl('assets/aistudio/file_00000000199481f5ac6edeb474533803_5e747697.png'),
+  carpet: assetUrl('assets/aistudio/file_00000000e41881f5b368b37a20adac26_2e38d05a.png'),
+  machine: assetUrl('assets/aistudio/file_00000000b97481f59929069bed5db2c1_7023498d.png'),
+  waveSplash: assetUrl('assets/aistudio/file_00000000c5c481f5af25180e7c03d877_949d0733.png'),
+  sprayGun: assetUrl('assets/aistudio/file_00000000106481f59a206502cee4c3e4_db07a73f.png'),
+  bmwFoam: assetUrl('assets/aistudio/file_00000000fd3481f5807a88c33014aec5_6760fb81.png'),
+  crownSplash: assetUrl('assets/aistudio/file_0000000047dc81f5bd3fa0c56d101d53_dbe2d13a.png'),
+  motorcycle: assetUrl('assets/aistudio/file_00000000440881f581f7b5c6b54e844b_50a7abdf.png'),
+  emblemDrop: assetUrl('assets/aistudio/file_00000000e68881f59d7e500627f2f408_8f057234.png'),
 };
 
 export const TEMPLATES: TemplateMeta[] = [
@@ -936,7 +938,7 @@ export const DEFAULT_PRINT_SETTINGS: PrintSettings = {
   printSharpen: true,
 };
 
-export const ORIGINAL_CARD_IMAGE = '/assets/aistudio/________________780cf3cc.jpg';
+export const ORIGINAL_CARD_IMAGE = assetUrl('assets/aistudio/________________780cf3cc.jpg');
 
 export function splitPhone(phone: string): { prefix: string; rest: string; digits: string } {
   const digits = phone.replace(/\D/g, '');
@@ -1383,4 +1385,3 @@ export function saveBrandIdentities(identities: BrandIdentity[]): void {
     // Ignore storage errors
   }
 }
-
