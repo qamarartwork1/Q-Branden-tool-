@@ -111,13 +111,22 @@ function drawCropMarksOnTrim(
   trimY: number,
   trimW: number,
   trimH: number,
-  scaleRatio: number
+  scaleRatio: number,
+  maxOutwardPx?: number
 ) {
   ctx.save();
   ctx.strokeStyle = '#1e293b';
   ctx.lineWidth = Math.max(1.5, 2.5 * scaleRatio);
-  const len = 36 * scaleRatio;
-  const gap = 8 * scaleRatio;
+  let len = 36 * scaleRatio;
+  let gap = 8 * scaleRatio;
+  if (maxOutwardPx !== undefined) {
+    if (maxOutwardPx <= 0) {
+      ctx.restore();
+      return;
+    }
+    gap = Math.min(gap, maxOutwardPx * 0.25);
+    len = Math.min(len, maxOutwardPx - gap);
+  }
 
   const corners = [
     [trimX, trimY, -1, -1],
@@ -433,11 +442,9 @@ export async function renderCardFrontCanvas(
   const vTrimW = 3000;
   const vTrimH = Math.round(vTrimW * (spec.trimHeightMm / spec.trimWidthMm));
   const scaleOut = spec.trimPixelWidth / vTrimW;
-  const outerCropMarginPx = printSettings.showCropMarks ? Math.round((4 / 25.4) * spec.dpi) : 0;
-
   const canvas = document.createElement('canvas');
-  canvas.width = spec.pixelWidth + outerCropMarginPx * 2;
-  canvas.height = spec.pixelHeight + outerCropMarginPx * 2;
+  canvas.width = spec.pixelWidth;
+  canvas.height = spec.pixelHeight;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
 
@@ -450,8 +457,8 @@ export async function renderCardFrontCanvas(
   }
 
   // Draw artwork spanning full bleed area
-  const artX = outerCropMarginPx;
-  const artY = outerCropMarginPx;
+  const artX = 0;
+  const artY = 0;
   ctx.save();
   ctx.beginPath();
   ctx.rect(artX, artY, spec.pixelWidth, spec.pixelHeight);
@@ -1126,7 +1133,8 @@ export async function renderCardFrontCanvas(
       artY + spec.bleedPx,
       spec.trimPixelWidth,
       spec.trimPixelHeight,
-      spec.dpi / 300
+      spec.dpi / 300,
+      spec.bleedPx
     );
   }
 
@@ -1175,11 +1183,9 @@ export async function renderCardBackCanvas(
   const vTrimW = 3000;
   const vTrimH = Math.round(vTrimW * (spec.trimHeightMm / spec.trimWidthMm));
   const scaleOut = spec.trimPixelWidth / vTrimW;
-  const outerCropMarginPx = printSettings.showCropMarks ? Math.round((4 / 25.4) * spec.dpi) : 0;
-
   const canvas = document.createElement('canvas');
-  canvas.width = spec.pixelWidth + outerCropMarginPx * 2;
-  canvas.height = spec.pixelHeight + outerCropMarginPx * 2;
+  canvas.width = spec.pixelWidth;
+  canvas.height = spec.pixelHeight;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
 
@@ -1191,8 +1197,8 @@ export async function renderCardBackCanvas(
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
-  const artX = outerCropMarginPx;
-  const artY = outerCropMarginPx;
+  const artX = 0;
+  const artY = 0;
   ctx.save();
   ctx.beginPath();
   ctx.rect(artX, artY, spec.pixelWidth, spec.pixelHeight);
@@ -1764,7 +1770,8 @@ export async function renderCardBackCanvas(
       artY + spec.bleedPx,
       spec.trimPixelWidth,
       spec.trimPixelHeight,
-      spec.dpi / 300
+      spec.dpi / 300,
+      spec.bleedPx
     );
   }
 
