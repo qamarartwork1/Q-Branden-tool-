@@ -483,12 +483,7 @@ export interface DesignData {
 }
 
 export function resolveLogoInitial(data: Pick<DesignData, 'businessName' | 'logoInitial'>): string {
-  const custom = (data.logoInitial || '').trim();
-  if (custom) return custom.slice(0, 2);
-  const { main } = splitBrandTitle(data.businessName);
-  const words = main.trim().split(/\s+/);
-  const target = words.length >= 2 ? words[1] : words[0];
-  return (target || 'ك').slice(0, 1);
+  return data.logoInitial || data.businessName.trim().charAt(0);
 }
 
 export interface TypographySystemMeta {
@@ -641,7 +636,7 @@ export function splitBrandTitle(fullName: string): { kicker: string; main: strin
   if (match) {
     return { kicker: match[1], main: match[2] };
   }
-  return { kicker: '', main: trimmed || 'أولاد كتانه' };
+  return { kicker: '', main: trimmed || 'اسم النشاط' };
 }
 
 export function splitMainWords(main: string): [string, string] {
@@ -775,32 +770,28 @@ const assetUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 
 export const STUDIO_IMAGES = {
   heroWash: assetUrl('src/assets/images/poster_hero_wash_1797809684737.jpg'),
-  carpet: assetUrl('assets/aistudio/file_00000000c594820aa7c761633c23a667_de17bd91.png'),
-  carpetVan: assetUrl('assets/aistudio/file_000000008db8820aaf5947c175c52db7_0fee4aa9.png'),
-  carpetDeliver: assetUrl('assets/aistudio/file_000000001f40820a971555c686334a19_4bdcb149.png'),
+  carpet: assetUrl('src/assets/images/service_carpet_photo_1797809682814.jpg'),
+  carpetVan: assetUrl('src/assets/images/service_car_photo_1797809685591.jpg'),
+  carpetDeliver: assetUrl('src/assets/images/service_car_photo_1797809685591.jpg'),
   blanket: assetUrl('src/assets/images/service_blanket_photo_1797809684510.jpg'),
   car: assetUrl('src/assets/images/service_car_photo_1797809685591.jpg'),
   scooter: assetUrl('src/assets/images/service_scooter_photo_1797809686170.jpg'),
-  posterSplashHero: assetUrl('assets/aistudio/file_0000000072ac820aa44036c5b65757ec_487f0d0f.png'),
-  posterSplashQr: assetUrl('assets/aistudio/file_00000000ca68820a8ff051e3f3fb2743_57f0355c.png'),
+  posterSplashHero: assetUrl('src/assets/images/poster_hero_wash_1797809684737.jpg'),
 };
 
-/**
- * 11 verified 32-bit RGBA transparent studio cutouts supplied for the layered
- * flagship poster collage (excludes the checkerboard RGB asset).
- */
+/** Generic local reference images; none contains a stored identity or contact details. */
 export const CUTOUT_IMAGES = {
-  technician: assetUrl('assets/aistudio/file_00000000d33081f5bb46e6cf2fbcf14b_99f6c2e7.png'),
-  seats: assetUrl('assets/aistudio/file_00000000462081f5b38852c91d872457_139400a7.png'),
-  blankets: assetUrl('assets/aistudio/file_00000000199481f5ac6edeb474533803_5e747697.png'),
-  carpet: assetUrl('assets/aistudio/file_00000000e41881f5b368b37a20adac26_2e38d05a.png'),
-  machine: assetUrl('assets/aistudio/file_00000000b97481f59929069bed5db2c1_7023498d.png'),
-  waveSplash: assetUrl('assets/aistudio/file_00000000c5c481f5af25180e7c03d877_949d0733.png'),
-  sprayGun: assetUrl('assets/aistudio/file_00000000106481f59a206502cee4c3e4_db07a73f.png'),
-  bmwFoam: assetUrl('assets/aistudio/file_00000000fd3481f5807a88c33014aec5_6760fb81.png'),
-  crownSplash: assetUrl('assets/aistudio/file_0000000047dc81f5bd3fa0c56d101d53_dbe2d13a.png'),
-  motorcycle: assetUrl('assets/aistudio/file_00000000440881f581f7b5c6b54e844b_50a7abdf.png'),
-  emblemDrop: assetUrl('assets/aistudio/file_00000000e68881f59d7e500627f2f408_8f057234.png'),
+  technician: assetUrl('src/assets/images/poster_hero_wash_1797809684737.jpg'),
+  seats: assetUrl('src/assets/images/service_car_photo_1797809685591.jpg'),
+  blankets: assetUrl('src/assets/images/service_blanket_photo_1797809684510.jpg'),
+  carpet: assetUrl('src/assets/images/service_carpet_photo_1797809682814.jpg'),
+  machine: assetUrl('src/assets/images/service_carpet_photo_1797809682814.jpg'),
+  waveSplash: assetUrl('src/assets/images/water_droplets_tex_1797858773741.jpg'),
+  sprayGun: assetUrl('src/assets/images/poster_hero_wash_1797809684737.jpg'),
+  bmwFoam: assetUrl('src/assets/images/service_car_photo_1797809685591.jpg'),
+  crownSplash: assetUrl('src/assets/images/poster_hero_wash_1797809684737.jpg'),
+  motorcycle: assetUrl('src/assets/images/service_scooter_photo_1797809686170.jpg'),
+  emblemDrop: assetUrl('src/assets/images/water_droplets_tex_1797858773741.jpg'),
 };
 
 export const TEMPLATES: TemplateMeta[] = [
@@ -895,23 +886,23 @@ export const TEMPLATES: TemplateMeta[] = [
 ];
 
 export const DEFAULT_DESIGN_DATA: DesignData = {
-  businessName: 'مغسلة أولاد كتانه',
-  servicesLine1: 'لغسيل السيارات · الموتوسيكلات · الاسكوتر',
-  servicesLine2: 'غسيل السجاد · البطاطين',
-  managerLabel: 'إدارة / أحمد كتانه',
-  deliveryLabel: 'خدمة توصيل',
-  phone: '01284481160',
-  address: 'خلف 100 شارع مصطفى كامل - بجوار البنك الأهلى - فيلمنج',
-  tagline: 'عناية كاملة .. ولمعان يدوم',
-  posterBadgeText: 'استلام وتوصيل لباب البيت',
-  typographySystem: 'stacked_water',
-  brandFont: 'lalezar',
-  titleScale: 'huge',
-  logoMark: 'droplet_spark',
+  businessName: '',
+  servicesLine1: '',
+  servicesLine2: '',
+  managerLabel: '',
+  deliveryLabel: '',
+  phone: '',
+  address: '',
+  tagline: '',
+  posterBadgeText: '',
+  typographySystem: 'geometric_grid',
+  brandFont: 'cairo',
+  titleScale: 'large',
+  logoMark: 'none',
   logoPlacement: 'auto',
   logoScale: 'md',
-  logoInitial: 'ك',
-  texture: 'water_caustics',
+  logoInitial: '',
+  texture: 'none',
 };
 
 export const DEFAULT_PRINT_SETTINGS: PrintSettings = {
@@ -938,7 +929,6 @@ export const DEFAULT_PRINT_SETTINGS: PrintSettings = {
   printSharpen: true,
 };
 
-export const ORIGINAL_CARD_IMAGE = assetUrl('assets/aistudio/________________780cf3cc.jpg');
 
 export function splitPhone(phone: string): { prefix: string; rest: string; digits: string } {
   const digits = phone.replace(/\D/g, '');
@@ -954,12 +944,13 @@ export function splitPhone(phone: string): { prefix: string; rest: string; digit
 
 export function buildWhatsAppLink(phone: string): string {
   const digits = phone.replace(/\D/g, '');
-  const normalized = digits.startsWith('0') ? `2${digits}` : digits || '201284481160';
+  if (!digits) return '';
+  const normalized = digits.startsWith('0') ? `2${digits}` : digits;
   return `https://wa.me/${normalized}`;
 }
 
-const DATA_STORAGE_KEY = 'awlad_kettana_studio_v4';
-const PRINT_STORAGE_KEY = 'awlad_kettana_print_v1';
+const DATA_STORAGE_KEY = 'q_branding_workspace_design_v1';
+const PRINT_STORAGE_KEY = 'q_branding_workspace_print_v1';
 
 export function loadDesignData(): DesignData {
   try {
@@ -1018,363 +1009,61 @@ export const BRAND_CATEGORIES = [
   'هوية مخصصة',
 ] as const;
 
-export const DEFAULT_BRAND_IDENTITIES: BrandIdentity[] = [
-  {
-    id: 'kettana-full-campaign',
-    name: 'مغسلة أولاد كتانه — حملة التطوير الكاملة',
-    category: 'مغسلة وخدمات',
-    data: {
-      ...DEFAULT_DESIGN_DATA,
-      tagline: 'عناية كاملة .. ولمعان يدوم',
-      posterBadgeText: 'استلام وتوصيل لباب البيت',
-      logoMark: 'droplet_spark',
-      texture: 'water_caustics',
-    },
-    template: 'photo_dark',
-    posterLayout: 'campaign',
-    showQr: true,
-    updatedAt: 12,
-    isBuiltIn: true,
-  },
-  {
-    id: 'kettana-royal-cinema',
-    name: 'مغسلة أولاد كتانه — الملكي السينمائي',
-    category: 'مغسلة وخدمات',
-    data: {
-      ...DEFAULT_DESIGN_DATA,
-      logoMark: 'droplet_spark',
-      texture: 'water_caustics',
-    },
-    template: 'photo_dark',
-    posterLayout: 'cinematic',
-    showQr: true,
-    updatedAt: 1,
-    isBuiltIn: true,
-  },
-  {
-    id: 'kettana-navy-gold',
-    name: 'مغسلة أولاد كتانه — الكحلي والذهبي',
-    category: 'مغسلة وخدمات',
-    data: {
-      ...DEFAULT_DESIGN_DATA,
-      typographySystem: 'geometric_grid',
-      brandFont: 'reem_kufi',
-      titleScale: 'large',
-      logoMark: 'crest_circle',
-      texture: 'linen_weave',
-    },
-    template: 'navy',
-    posterLayout: 'editorial',
-    showQr: true,
-    updatedAt: 2,
-    isBuiltIn: true,
-  },
-  {
-    id: 'kettana-aqua-promo',
-    name: 'مغسلة أولاد كتانه — سماوي توصيل سريع',
-    category: 'مغسلة وخدمات',
-    data: {
-      ...DEFAULT_DESIGN_DATA,
-      typographySystem: 'wave_flow',
-      brandFont: 'aref_ruqaa',
-      titleScale: 'huge',
-      logoMark: 'wave_shield',
-      texture: 'marble_mist',
-    },
-    template: 'classic',
-    posterLayout: 'promo',
-    showQr: true,
-    updatedAt: 3,
-    isBuiltIn: true,
-  },
-  {
-    id: 'kettana-modern-clean',
-    name: 'مغسلة أولاد كتانه — مودرن أبيض نقي',
-    category: 'مغسلة وخدمات',
-    data: {
-      ...DEFAULT_DESIGN_DATA,
-      typographySystem: 'alex_flow',
-      brandFont: 'marhey',
-      titleScale: 'large',
-      logoMark: 'diamond_q',
-      texture: 'geometric_grid',
-    },
-    template: 'clean',
-    posterLayout: 'editorial',
-    showQr: true,
-    updatedAt: 4,
-    isBuiltIn: true,
-  },
-  {
-    id: 'qamar-habbah-coffee',
-    name: 'محمصة حبة — كوفي شوب مينيمال',
-    category: 'مطاعم وكافيهات',
-    data: {
-      ...DEFAULT_DESIGN_DATA,
-      businessName: 'حبة',
-      servicesLine1: 'قهوة مختصة · تحميص يومي',
-      servicesLine2: 'SPECIALTY COFFEE ROASTERS',
-      managerLabel: 'فلمنج · الإسكندرية',
-      deliveryLabel: 'لطلبات الجملة',
-      phone: '01001234567',
-      address: '14 شارع صفية زغلول، فلمنج، الإسكندرية',
-      tagline: 'HABBAH.COFFEE · hello@habbah.coffee',
-      posterBadgeText: 'تحميص يومي طازج',
-      typographySystem: 'geometric_grid',
-      brandFont: 'cairo',
-      titleScale: 'huge',
-      logoMark: 'coffee_bean',
-      logoPlacement: 'auto',
-      logoScale: 'md',
-      logoInitial: 'ح',
-      texture: 'cotton_paper',
-    },
-    template: 'espresso_cream',
-    posterLayout: 'editorial',
-    showQr: false,
-    updatedAt: 5,
-    isBuiltIn: true,
-  },
-  {
-    id: 'qamar-sara-clinic',
-    name: 'عيادة د. سارة الجندي — طبية راقية',
-    category: 'عيادات وصحة',
-    data: {
-      ...DEFAULT_DESIGN_DATA,
-      businessName: 'د. سارة الجندي',
-      servicesLine1: 'استشاري طب الأطفال وحديثي الولادة',
-      servicesLine2: 'PEDIATRICS & NEONATOLOGY',
-      managerLabel: 'السبت – الخميس · 5:00 إلى 10:00 م',
-      deliveryLabel: 'للحجز',
-      phone: '01001234567',
-      address: '27 شارع فوزي معاذ، سموحة، الإسكندرية',
-      tagline: 'sara@elgendy.clinic · @dr.sara.elgendy',
-      posterBadgeText: 'عيادة أطفال متكاملة',
-      typographySystem: 'alex_flow',
-      brandFont: 'cairo',
-      titleScale: 'large',
-      logoMark: 'medical_cross',
-      logoPlacement: 'auto',
-      logoScale: 'md',
-      logoInitial: 'س',
-      texture: 'none',
-    },
-    template: 'teal_clinic',
-    posterLayout: 'editorial',
-    showQr: false,
-    updatedAt: 6,
-    isBuiltIn: true,
-  },
-  {
-    id: 'qamar-wameed-mobile',
-    name: 'وميض موبايلات — تقني فحمي وأكوا',
-    category: 'متاجر وتجزئة',
-    data: {
-      ...DEFAULT_DESIGN_DATA,
-      businessName: 'وميض',
-      servicesLine1: 'موبايلات · إكسسوارات · صيانة',
-      servicesLine2: 'MOBILES · ACCESSORIES · REPAIR',
-      managerLabel: 'ضمان سنة على كل جهاز',
-      deliveryLabel: 'خدمة صيانة',
-      phone: '01001234567',
-      address: '12 شارع مصطفى كامل، فلمنج، الإسكندرية',
-      tagline: 'خدمة صيانة في نفس اليوم · wameed.store',
-      posterBadgeText: 'ضمان وصيانة فورية',
-      typographySystem: 'geometric_grid',
-      brandFont: 'cairo',
-      titleScale: 'huge',
-      logoMark: 'mobile_signal',
-      logoPlacement: 'auto',
-      logoScale: 'md',
-      logoInitial: 'و',
-      texture: 'none',
-    },
-    template: 'charcoal_aqua',
-    posterLayout: 'promo',
-    showQr: false,
-    updatedAt: 7,
-    isBuiltIn: true,
-  },
-  {
-    id: 'tpl-qasr-realestate',
-    name: 'قصر المعمار — عقارات فاخرة',
-    category: 'عقارات ومقاولات',
-    data: {
-      ...DEFAULT_DESIGN_DATA,
-      businessName: 'قصر المعمار',
-      servicesLine1: 'تطوير عقاري · تشطيبات فاخرة',
-      servicesLine2: 'REAL ESTATE DEVELOPMENT',
-      managerLabel: 'استشارات استثمارية وعقارية',
-      deliveryLabel: 'المبيعات',
-      phone: '01099887766',
-      address: 'سموحة — برج المعمار الإداري — الإسكندرية',
-      tagline: 'qasralmemaar.com · info@qasralmemaar.com',
-      posterBadgeText: 'وحدات استلام فوري',
-      typographySystem: 'geometric_grid',
-      brandFont: 'reem_kufi',
-      titleScale: 'large',
-      logoMark: 'building_arch',
-      logoPlacement: 'auto',
-      logoScale: 'md',
-      logoInitial: 'ق',
-      texture: 'linen_weave',
-    },
-    template: 'obsidian_gold',
-    posterLayout: 'editorial',
-    showQr: false,
-    updatedAt: 8,
-    isBuiltIn: true,
-  },
-  {
-    id: 'tpl-rihan-perfume',
-    name: 'دار ريحان — عطور وتجميل',
-    category: 'متاجر وتجزئة',
-    data: {
-      ...DEFAULT_DESIGN_DATA,
-      businessName: 'دار ريحان',
-      servicesLine1: 'عطور شرقية · زيوت فرنسية أصلية',
-      servicesLine2: 'FINE PERFUMERY & OUD',
-      managerLabel: 'تركيبات خاصة وهدايا فاخرة',
-      deliveryLabel: 'للطلب',
-      phone: '01122334455',
-      address: 'شارع سوريا — رشدي — الإسكندرية',
-      tagline: 'rayhan.store · @dar.rayhan',
-      posterBadgeText: 'شحن لجميع المحافظات',
-      typographySystem: 'wave_flow',
-      brandFont: 'aref_ruqaa',
-      titleScale: 'huge',
-      logoMark: 'leaf_organic',
-      logoPlacement: 'auto',
-      logoScale: 'md',
-      logoInitial: 'ر',
-      texture: 'marble_mist',
-    },
-    template: 'emerald_ivory',
-    posterLayout: 'editorial',
-    showQr: false,
-    updatedAt: 9,
-    isBuiltIn: true,
-  },
-  {
-    id: 'tpl-qamh-bakery',
-    name: 'فرن قمح — مخبوزات وحلويات',
-    category: 'مطاعم وكافيهات',
-    data: {
-      ...DEFAULT_DESIGN_DATA,
-      businessName: 'فرن قمح',
-      servicesLine1: 'مخبوزات طازجة · كرواسون · حلويات',
-      servicesLine2: 'ARTISAN BAKERY & PASTRY',
-      managerLabel: 'يومياً من 7 صباحاً حتى 12 مساءً',
-      deliveryLabel: 'دليفري سريع',
-      phone: '01233445566',
-      address: 'شارع الإقبال — لوران — الإسكندرية',
-      tagline: 'qamhbakery.com · @qamh.eg',
-      posterBadgeText: 'خبز طازج كل ساعة',
-      typographySystem: 'alex_flow',
-      brandFont: 'marhey',
-      titleScale: 'huge',
-      logoMark: 'crown_star',
-      logoPlacement: 'auto',
-      logoScale: 'md',
-      logoInitial: 'ق',
-      texture: 'cotton_paper',
-    },
-    template: 'terracotta_sand',
-    posterLayout: 'promo',
-    showQr: false,
-    updatedAt: 10,
-    isBuiltIn: true,
-  },
-  {
-    id: 'tpl-turbo-motors',
-    name: 'تربو موتورز — سيارات وصيانة',
-    category: 'مغسلة وخدمات',
-    data: {
-      ...DEFAULT_DESIGN_DATA,
-      businessName: 'تربو موتورز',
-      servicesLine1: 'صيانة سيارات · زيوت · فحص كمبيوتر',
-      servicesLine2: 'AUTO SERVICE & TUNING',
-      managerLabel: 'خدمة طوارئ على الطريق',
-      deliveryLabel: 'احجز الآن',
-      phone: '01555667788',
-      address: 'طريق الجيش — سيدي بشر — الإسكندرية',
-      tagline: 'turbomotors.eg · 24/7 Road Assist',
-      posterBadgeText: 'فحص سريع بالكمبيوتر',
-      typographySystem: 'geometric_grid',
-      brandFont: 'cairo',
-      titleScale: 'huge',
-      logoMark: 'bolt_speed',
-      logoPlacement: 'auto',
-      logoScale: 'md',
-      logoInitial: 'ت',
-      texture: 'geometric_grid',
-    },
-    template: 'crimson_graphite',
-    posterLayout: 'promo',
-    showQr: true,
-    updatedAt: 11,
-    isBuiltIn: true,
-  },
-];
+export const DEFAULT_BRAND_IDENTITIES: BrandIdentity[] = [];
 
 const IDENTITIES_STORAGE_KEY = 'q_branding_identities_v1';
-const QAMAR_SEED_FLAG = 'q_branding_qamar_seed_v1';
-const TEMPLATES_V2_FLAG = 'q_branding_templates_v2';
-const KETTANA_V2_FLAG = 'q_branding_kettana_v2';
+const LEGACY_MIGRATION_FLAG = 'q_branding_legacy_workspace_migrated_v1';
 
 export function loadBrandIdentities(): BrandIdentity[] {
   try {
     const raw = window.localStorage.getItem(IDENTITIES_STORAGE_KEY);
-    if (!raw) {
-      window.localStorage.setItem(QAMAR_SEED_FLAG, '1');
-      window.localStorage.setItem(TEMPLATES_V2_FLAG, '1');
-      window.localStorage.setItem(KETTANA_V2_FLAG, '1');
-      return DEFAULT_BRAND_IDENTITIES;
-    }
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return DEFAULT_BRAND_IDENTITIES;
-    }
-    let normalized: BrandIdentity[] = parsed.map((item: BrandIdentity) => ({
-      ...item,
-      data: { ...DEFAULT_DESIGN_DATA, ...item.data },
-    }));
-    // One-time merge of the 3 new Qamar-inspired starter identities for returning users
-    if (!window.localStorage.getItem(QAMAR_SEED_FLAG)) {
-      const existingIds = new Set(normalized.map((x) => x.id));
-      const extras = DEFAULT_BRAND_IDENTITIES.filter(
-        (b) => b.id.startsWith('qamar-') && !existingIds.has(b.id)
-      );
-      window.localStorage.setItem(QAMAR_SEED_FLAG, '1');
-      if (extras.length > 0) {
-        normalized = [...normalized, ...extras];
+    const parsed = raw ? JSON.parse(raw) : [];
+    let identities: BrandIdentity[] = Array.isArray(parsed)
+      ? parsed
+          .filter((item: unknown): item is BrandIdentity => Boolean(item && typeof item === 'object'))
+          .map((item) => ({
+            ...item,
+            data: { ...DEFAULT_DESIGN_DATA, ...item.data },
+          }))
+      : [];
+
+    // Preserve the previous local workspace as a private library item instead of reopening it by default.
+    if (!window.localStorage.getItem(LEGACY_MIGRATION_FLAG)) {
+      const legacyKey = Object.keys(window.localStorage).find((key) => key.endsWith('_studio_v4'));
+      const legacyRaw = legacyKey ? window.localStorage.getItem(legacyKey) : null;
+      if (legacyRaw) {
+        try {
+          const legacy = JSON.parse(legacyRaw);
+          if (legacy && typeof legacy === 'object' && !Array.isArray(legacy)) {
+            const legacyData = { ...DEFAULT_DESIGN_DATA, ...legacy };
+            const alreadySaved = identities.some(
+              (identity) => JSON.stringify(identity.data) === JSON.stringify(legacyData),
+            );
+            if (!alreadySaved) {
+              identities = [
+                ...identities,
+                {
+                  id: 'legacy-workspace-v1',
+                  name: 'مساحة محفوظة من الإصدار السابق',
+                  category: 'هوية مخصصة',
+                  data: legacyData,
+                  template: 'photo_dark',
+                  posterLayout: 'editorial',
+                  showQr: Boolean(legacyData.phone),
+                  updatedAt: Date.now(),
+                },
+              ];
+            }
+          }
+        } catch {
+          // Leave an unreadable legacy value untouched; it can still be recovered from browser storage.
+        }
       }
+      window.localStorage.setItem(LEGACY_MIGRATION_FLAG, '1');
     }
-    // One-time merge of the 4 new sector template identities
-    if (!window.localStorage.getItem(TEMPLATES_V2_FLAG)) {
-      const existingIds = new Set(normalized.map((x) => x.id));
-      const extras = DEFAULT_BRAND_IDENTITIES.filter(
-        (b) => b.id.startsWith('tpl-') && !existingIds.has(b.id)
-      );
-      window.localStorage.setItem(TEMPLATES_V2_FLAG, '1');
-      if (extras.length > 0) {
-        normalized = [...normalized, ...extras];
-      }
-    }
-    // One-time prepend of the upgraded Awlad Kettana full campaign identity
-    if (!window.localStorage.getItem(KETTANA_V2_FLAG)) {
-      const existingIds = new Set(normalized.map((x) => x.id));
-      const upgraded = DEFAULT_BRAND_IDENTITIES.filter(
-        (b) => b.id === 'kettana-full-campaign' && !existingIds.has(b.id)
-      );
-      window.localStorage.setItem(KETTANA_V2_FLAG, '1');
-      if (upgraded.length > 0) {
-        normalized = [...upgraded, ...normalized];
-      }
-    }
-    return normalized;
+    return identities;
   } catch {
-    return DEFAULT_BRAND_IDENTITIES;
+    return [];
   }
 }
 
