@@ -76,7 +76,6 @@ import { PosterPreview } from './components/PosterPreview';
 import { BrandLogoMark } from './components/BrandLogoMark';
 import { TextureOverlay } from './components/TextureOverlay';
 import { TEXTURE_IMAGE_MAP } from './utils/textureAssets';
-import { BusinessCardModal } from './components/BusinessCardFrame';
 import { BrandLibraryModal } from './components/BrandLibraryModal';
 import {
   PrintPreviewModal,
@@ -87,6 +86,8 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { SignagePreview } from './components/SignagePreview';
 import { StudioArtboardFrame } from './components/StudioArtboardFrame';
 import { StudioProPanel } from './components/StudioProPanel';
+import { DesignBrainPanel } from './components/DesignBrainPanel';
+import { type DesignConcept, type ExportRoute } from './utils/designBrain';
 import { PrintLabWorkspace } from './components/PrintLabWorkspace';
 import {
   buildCardA4SheetDataUrl,
@@ -120,20 +121,16 @@ export default function App() {
   const [data, setData] = useState<DesignData>(loadDesignData);
   const [printSettings, setPrintSettings] = useState<PrintSettings>(loadPrintSettings);
   const [mode, setMode] = useState<StudioMode>('card');
-  const [template, setTemplate] = useState<CardTemplateId>('photo_dark');
+  const [template, setTemplate] = useState<CardTemplateId>('clean');
   const [cardView, setCardView] = useState<CardSideView>('both');
   const [posterFormat, setPosterFormat] = useState<PosterFormat>('a5');
   const [posterLayout, setPosterLayout] = useState<PosterLayoutId>('splash_icons');
   const [signageLayout, setSignageLayout] = useState<SignageLayoutId>('storefront_bold');
   const [layers, setLayers] = useState<StudioLayers>(DEFAULT_STUDIO_LAYERS);
-  const [showQr, setShowQr] = useState(true);
-  const [compareOpen, setCompareOpen] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [identities, setIdentities] = useState<BrandIdentity[]>(loadBrandIdentities);
-  const [activeIdentityId, setActiveIdentityId] = useState<string | null>(() => {
-    const initial = loadBrandIdentities();
-    return initial[0]?.id ?? null;
-  });
+  const [activeIdentityId, setActiveIdentityId] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [printLabUrl, setPrintLabUrl] = useState<string | null>(null);
@@ -1005,13 +1002,7 @@ export default function App() {
               <FolderOpen className="h-4 w-4 text-wash-sky" />
               <span>مكتبة الهويات ({identities.length})</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setCompareOpen(true)}
-              className="transition-colors hover:text-wash-deep whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              الكارت الأصلي
-            </button>
+
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -1123,6 +1114,30 @@ export default function App() {
             </button>
           </div>
         </div>
+
+        {mode !== 'print_lab' && (
+          <div className="mt-5">
+            <DesignBrainPanel
+              printSettings={printSettings}
+              onApply={(concept: DesignConcept) => {
+                pushHistory(false);
+                setData((prev) => ({ ...prev, ...concept.data }));
+                setTemplate(concept.template);
+                flashNotice(`تم تطبيق اتجاه ${concept.name}، ويمكنك متابعة تعديله.`);
+              }}
+              onRoute={(route: ExportRoute) => {
+                if (route.mode === 'poster') {
+                  setPosterFormat('a4');
+                  if (route.layout) setPosterLayout(route.layout as PosterLayoutId);
+                } else if (route.mode === 'signage' && route.layout) {
+                  setSignageLayout(route.layout as SignageLayoutId);
+                }
+                setMode(route.mode);
+                flashNotice(`تم فتح مسار ${route.label}. راجع المعاينة ثم صدّر الملف.`);
+              }}
+            />
+          </div>
+        )}
 
         {/* Workspace Grid or Print Mastering Lab */}
         {mode === 'print_lab' ? (
@@ -1278,14 +1293,7 @@ export default function App() {
                   <FolderOpen className="h-4 w-4" />
                   <span>مكتبة الهويات ({identities.length})</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setCompareOpen(true)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-wash-line bg-white px-3.5 py-1.5 text-xs font-bold text-wash-navy transition-colors hover:border-wash-sky whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <ImageIcon className="h-4 w-4 text-wash-sky" />
-                  <span>مقارنة بالكارت القديم</span>
-                </button>
+
               </div>
             </div>
 
@@ -1969,7 +1977,7 @@ export default function App() {
                         className="block text-base leading-tight font-bold"
                         style={{ fontFamily: font.cssFamily }}
                       >
-                        أولاد كتانه
+                        اسم النشاط
                       </span>
                       <span className="mt-0.5 block text-[10px] font-medium text-slate-500">
                         {font.label}
@@ -2360,8 +2368,6 @@ export default function App() {
         </div>
         )}
       </main>
-
-      <BusinessCardModal open={compareOpen} onClose={() => setCompareOpen(false)} />
 
       <BrandLibraryModal
         open={libraryOpen}
