@@ -193,7 +193,7 @@ export default function App() {
       useBleedGutter: true,
     }));
     setShowQr(true);
-    flashNotice('تم تفعيل مواصفات المطابع الكبيرة الكاملة (600 DPI · Bleed · CMYK · فواصل قص).');
+    flashNotice('تم تفعيل مواصفات المطابع الكبيرة الكاملة (600 DPI · نزف 3 مم · CMYK · فواصل قص).');
   };
 
   const flashNotice = (text: string) => {
@@ -382,9 +382,9 @@ export default function App() {
           filename: `Q-Branding-card-${side}.svg`,
         });
       }
-      flashNotice('تم تصدير ملف SVG بطبقات Illustrator ومقاس مليمتر حقيقي 1:1.');
+      flashNotice('تم تنزيل ملف SVG بطبقات Illustrator ومقاس حقيقي 1:1.');
     } catch {
-      flashNotice('تعذّر تصدير ملف SVG حالياً.');
+      flashNotice('تعذّر تنزيل ملف SVG حاليًا.');
     } finally {
       setDownloading(false);
     }
@@ -549,7 +549,7 @@ export default function App() {
     try {
       const res = await downloadBusinessCardFront(data, template, printSettings);
       flashNotice(
-        `تم تحميل الوجه الأمامي (${res.width}×${res.height} بكسل · ${res.dpi} DPI · ${res.sizeKB} KB)`
+        `تم تنزيل الوجه الأمامي (${res.width}×${res.height} بكسل · ${res.dpi} DPI · ${res.sizeKB} KB)`
       );
     } finally {
       setDownloading(false);
@@ -561,7 +561,7 @@ export default function App() {
     try {
       const res = await downloadBusinessCardBack(data, template, showQr, printSettings);
       flashNotice(
-        `تم تحميل الوجه الخلفي (${res.width}×${res.height} بكسل · ${res.dpi} DPI · ${res.sizeKB} KB)`
+        `تم تنزيل الوجه الخلفي (${res.width}×${res.height} بكسل · ${res.dpi} DPI · ${res.sizeKB} KB)`
       );
     } finally {
       setDownloading(false);
@@ -573,7 +573,7 @@ export default function App() {
     try {
       const res = await downloadCardBothPreview(data, template, showQr, printSettings);
       flashNotice(
-        `تم تحميل صورة معاينة الكرتين معاً (${res.width}×${res.height} بكسل · ${res.sizeKB} KB)`
+        `تم تنزيل معاينة الكرتين معاً (${res.width}×${res.height} بكسل · ${res.sizeKB} KB)`
       );
     } catch {
       flashNotice('حدث خطأ أثناء تجهيز صورة معاينة الكرتين.');
@@ -595,7 +595,7 @@ export default function App() {
         printSettings
       );
       flashNotice(
-        `تم تحميل البوستر PNG (${res.width}×${res.height} بكسل · ${res.dpi} DPI · ${res.sizeKB} KB)`
+        `تم تنزيل البوستر بصيغة PNG (${res.width}×${res.height} بكسل · ${res.dpi} DPI · ${res.sizeKB} KB)`
       );
     } finally {
       setDownloading(false);
@@ -615,10 +615,10 @@ export default function App() {
         printSettings
       );
       flashNotice(
-        `تم تصدير البوستر PDF للمطبعة (${res.widthMm}×${res.heightMm} مم · ${res.dpi} DPI · جودة 0.99)`
+        `تم تنزيل PDF البوستر للمطبعة (${res.widthMm}×${res.heightMm} مم · ${res.dpi} DPI · جودة 0.99)`
       );
     } catch {
-      flashNotice('تعذّر تصدير البوستر PDF حالياً.');
+      flashNotice('تعذّر تنزيل PDF البوستر حاليًا.');
     } finally {
       setDownloading(false);
     }
@@ -655,10 +655,10 @@ export default function App() {
       const sideText = side === 'front' ? 'الأمامي' : 'الخلفي';
       const count = printSettings.cardPreset === 'eg_90x60' ? 8 : 10;
       flashNotice(
-        `تم تحميل ورقة A4 (${count} كروت - ${sideText}) بدقة ${res.dpi} DPI (${res.sizeKB} KB)`
+        `تم تنزيل ورقة A4 (${count} كروت - ${sideText}) بدقة ${res.dpi} DPI (${res.sizeKB} KB)`
       );
     } catch {
-      flashNotice('حدث خطأ أثناء تجهيز ورقة A4 للتحميل.');
+      flashNotice('حدث خطأ أثناء تجهيز ورقة A4 للتنزيل.');
     } finally {
       setDownloading(false);
     }
@@ -740,7 +740,7 @@ export default function App() {
       setPrintPages(built);
       triggerMainWindowPrint();
     } catch {
-      setPrintModalError('تعذّر تجهيز ورقة الطباعة. جرّب تحميل الصورة PNG من الشريط الرئيسي.');
+      setPrintModalError('تعذّر تجهيز ورقة الطباعة. نزّل صورة PNG من الشريط الرئيسي.');
     } finally {
       setPrinting(false);
     }
@@ -773,7 +773,7 @@ export default function App() {
       ]);
       triggerMainWindowPrint();
     } catch {
-      setPrintModalError('تعذّر تجهيز البوستر للطباعة. جرّب تحميل البوستر PDF أو PNG.');
+      setPrintModalError('تعذّر تجهيز البوستر للطباعة. نزّل البوستر بصيغة PDF أو PNG.');
     } finally {
       setPrinting(false);
     }
@@ -791,10 +791,10 @@ export default function App() {
         showQr
       );
       flashNotice(
-        `تم تحميل اليافطة/البانر PNG (${res.width}×${res.height} بكسل · ${signageSpec.label})`
+        `تم تنزيل اليافطة/البانر بصيغة PNG (${res.width}×${res.height} بكسل · ${signageSpec.label})`
       );
     } catch {
-      flashNotice('حدث خطأ أثناء تجهيز اليافطة للتحميل.');
+      flashNotice('حدث خطأ أثناء تجهيز اليافطة للتنزيل.');
     } finally {
       setDownloading(false);
     }
@@ -811,9 +811,9 @@ export default function App() {
         layers,
         showQr
       );
-      flashNotice(`تم تصدير PDF جاهز للمطبعة (${spec.label}) بأعلى جودة 0.99`);
+      flashNotice(`تم تنزيل PDF جاهز للمطبعة (${spec.label}) بأعلى جودة 0.99`);
     } catch {
-      flashNotice('تعذّر تصدير ملف PDF لليافطة.');
+      flashNotice('تعذّر تنزيل PDF اليافطة.');
     } finally {
       setDownloading(false);
     }
@@ -891,7 +891,7 @@ export default function App() {
         title: `${data.businessName} - Complete Press Ready Brand Pack`,
       });
       triggerBlobDownload(pdf, `Q-Branding-FULL-PACK-${Date.now()}.pdf`);
-      flashNotice('تم تصدير ملف PDF موحّد للهوية الكاملة (5 صفحات جاهزة للمطبعة · جودة 0.99)');
+      flashNotice('تم تنزيل PDF موحّد للهوية الكاملة (5 صفحات جاهزة للمطبعة · جودة 0.99)');
     } catch {
       flashNotice('حدث خطأ أثناء تجميع ملف الهوية الموحّد PDF.');
     } finally {
@@ -958,7 +958,7 @@ export default function App() {
                   : 'hover:text-wash-deep'
               }`}
             >
-              تصميم الكارت
+              تصميم الكروت
             </button>
             <button
               type="button"
@@ -969,7 +969,7 @@ export default function App() {
                   : 'hover:text-wash-deep'
               }`}
             >
-              6 بوسترات
+              البوسترات
             </button>
             <button
               type="button"
@@ -980,7 +980,7 @@ export default function App() {
                   : 'hover:text-wash-deep'
               }`}
             >
-              بانر ويفط
+              يفط وبانرات
             </button>
             <button
               type="button"
@@ -1000,7 +1000,7 @@ export default function App() {
               className="inline-flex items-center gap-1.5 transition-colors hover:text-wash-deep whitespace-nowrap shrink-0 cursor-pointer"
             >
               <FolderOpen className="h-4 w-4 text-wash-sky" />
-              <span>مكتبة الهويات ({identities.length})</span>
+              <span>العناصر ({identities.length})</span>
             </button>
 
           </nav>
@@ -1030,10 +1030,10 @@ export default function App() {
               <Download className="h-4 w-4 shrink-0" />
               <span>
                 {mode === 'poster'
-                  ? 'تحميل البوستر'
+                  ? 'تنزيل البوستر'
                   : cardView === 'both'
-                    ? 'تحميل الكرتين'
-                    : 'تحميل الكارت'}
+                    ? 'تنزيل الكرتين'
+                    : 'تنزيل الكارت'}
               </span>
             </button>
           </div>
@@ -1046,11 +1046,10 @@ export default function App() {
           <div>
             <h1 className="font-display text-2xl font-black tracking-tight text-wash-navy sm:text-3xl">
               <span dir="ltr" className="inline-block text-wash-deep">Q Branding tool</span>
-              {' — '}استوديو الكروت والبوسترات
+              {' — '}استوديو التصميم والطباعة
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              مبني على أنظمة التايبوجرافي العربية الفنية مع مقاسات طباعة حقيقية (90×50 مم /
-              A4)، هوامش قص 3 مم، وبيانات دقة DPI مدمجة داخل ملف PNG.
+              صمّم الكروت والبوسترات واليفط، وجهّزها للطباعة بالمقاس والدقة المناسبين.
             </p>
           </div>
 
@@ -1083,7 +1082,7 @@ export default function App() {
                   : 'text-slate-600 hover:text-wash-navy'
               }`}
             >
-              بوستر إعلاني (6 تصاميم)
+              بوسترات (٦ تصاميم)
             </button>
             <button
               type="button"
@@ -1096,7 +1095,7 @@ export default function App() {
                   : 'text-slate-600 hover:text-wash-navy'
               }`}
             >
-              بانر ويفط
+              يفط وبانرات
             </button>
             <button
               type="button"
@@ -1291,7 +1290,7 @@ export default function App() {
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-wash-deep/30 bg-sky-50 px-3.5 py-1.5 text-xs font-bold text-wash-deep transition-colors hover:border-wash-deep hover:bg-sky-100 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <FolderOpen className="h-4 w-4" />
-                  <span>مكتبة الهويات ({identities.length})</span>
+                  <span>العناصر ({identities.length})</span>
                 </button>
 
               </div>
@@ -1436,7 +1435,7 @@ export default function App() {
             <div className="no-print mt-4 rounded-xl border border-wash-line bg-white p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-wash-line pb-2.5 text-xs text-slate-600">
                 <span>
-                  المقاس الفعلي للتصدير:{' '}
+                  المقاس النهائي للتنزيل:{' '}
                   <strong className="font-bold text-wash-navy tabular-nums">
                     {mode === 'card'
                       ? cardSpec.label
@@ -1499,7 +1498,7 @@ export default function App() {
                         >
                           <Layers className="h-3.5 w-3.5 text-wash-deep" />
                           <span>
-                            تحميل ورقة A4 ({cardView === 'back' ? 'خلفي' : 'أمامي'})
+                            تنزيل ورقة A4 ({cardView === 'back' ? 'خلفي' : 'أمامي'})
                           </span>
                         </button>
                       </>
@@ -1536,7 +1535,7 @@ export default function App() {
                 </div>
                 <p className="mt-2 text-[11px] font-medium text-emerald-900/80">
                   في نافذة الطابعة اختر{' '}
-                  <strong className="font-bold">الحجم الفعلي (100% / Actual Size)</strong> بدون
+                  <strong className="font-bold">المقاس الفعلي (100% / Actual Size)</strong> بدون
                   خيار احتواء الصفحة لتخرج المقاسات بالمليمتر والسنتيمتر الحقيقي.
                 </p>
               </div>
@@ -1556,7 +1555,7 @@ export default function App() {
                         ) : (
                           <ImageIcon className="h-4 w-4" />
                         )}
-                        <span>تحميل الكرتين معاً للمعاينة PNG</span>
+                        <span>تنزيل الكرتين معاً للمعاينة PNG</span>
                       </button>
                       <button
                         type="button"
@@ -1586,7 +1585,7 @@ export default function App() {
                         className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-wash-deep px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-wash-sky disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Download className="h-4 w-4" />
-                        <span>تصدير اليافطة PDF للمطبعة ({signageSpec.scaleLabel})</span>
+                        <span>تنزيل PDF اليافطة للمطبعة ({signageSpec.scaleLabel})</span>
                       </button>
                       <button
                         type="button"
@@ -1595,7 +1594,7 @@ export default function App() {
                         className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-wash-deep bg-white px-4 py-2 text-xs font-bold text-wash-deep transition-colors hover:bg-wash-foam disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <ImageIcon className="h-4 w-4" />
-                        <span>تحميل PNG فائق الدقة</span>
+                        <span>تنزيل PNG عالي الدقة</span>
                       </button>
                     </>
                   ) : (
@@ -1607,7 +1606,7 @@ export default function App() {
                         className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-wash-deep px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-wash-sky disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Download className="h-4 w-4" />
-                        <span>تصدير البوستر PDF ({posterFormat.toUpperCase()} · {posterSpec.widthMm}×{posterSpec.heightMm} مم)</span>
+                        <span>تنزيل PDF البوستر ({posterFormat.toUpperCase()} · {posterSpec.widthMm}×{posterSpec.heightMm} مم)</span>
                       </button>
                       <button
                         type="button"
@@ -1616,7 +1615,7 @@ export default function App() {
                         className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-wash-deep bg-white px-4 py-2 text-xs font-bold text-wash-deep transition-colors hover:bg-wash-foam disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <ImageIcon className="h-4 w-4" />
-                        <span>تحميل PNG فائق الدقة ({posterSpec.dpi} DPI)</span>
+                        <span>تنزيل PNG عالي الدقة ({posterSpec.dpi} DPI)</span>
                       </button>
                       <button
                         type="button"
@@ -2041,7 +2040,7 @@ export default function App() {
 
                   <div>
                     <span className="mb-1.5 block text-xs font-bold text-slate-600">
-                      دقة التصدير (DPI مدمجة في الملف)
+                      دقة الملف (DPI)
                     </span>
                     <div className="grid grid-cols-3 gap-1 rounded-xl bg-wash-mist p-1">
                       {([300, 600, 900] as PrintDpi[]).map((dpiVal) => (
@@ -2065,7 +2064,7 @@ export default function App() {
                   <div className="space-y-2 text-xs">
                     <label className="flex items-center justify-between gap-2 rounded-lg bg-wash-foam px-3 py-2.5 cursor-pointer">
                       <span className="font-bold text-wash-navy">
-                        هامش قص 3 مم (Bleed)
+                        نزف 3 مم
                       </span>
                       <input
                         type="checkbox"
@@ -2098,7 +2097,7 @@ export default function App() {
                     </label>
                     <label className="flex items-center justify-between gap-2 rounded-lg bg-wash-foam px-3 py-2.5 cursor-pointer">
                       <span className="font-bold text-wash-navy">
-                        فاصل قص مع Bleed آمن (ورقة A4)
+                        فاصل قص مع نزف 3 مم (ورقة A4)
                       </span>
                       <input
                         type="checkbox"
