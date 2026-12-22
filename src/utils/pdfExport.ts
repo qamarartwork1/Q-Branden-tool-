@@ -37,6 +37,8 @@ export interface PdfPageInput {
   heightPx: number;
   /** Optional zlib-compressed 8-bit CMYK pixels, used for a generic DeviceCMYK image XObject. */
   cmykCompressedData?: Uint8Array;
+  /** Deflate-compressed ICC profile stream embedded for the CMYK image. */
+  cmykIccProfileCompressedData?: Uint8Array;
   pageWidthMm?: number;
   pageHeightMm?: number;
   bleedMm?: number;
@@ -155,6 +157,8 @@ export function buildExactPrintPdfBlob(
   //   pageObj = 4 + i * 3
   //   contentObj = 5 + i * 3
   //   imgObj = 6 + i * 3
+  const hasIccProfile = pages.some((page) => !!page.cmykIccProfileCompressedData);
+  const iccProfileObj = hasIccProfile ? 4 + pages.length * 3 : 0;
   const pageObjNums: number[] = [];
   for (let i = 0; i < pages.length; i++) {
     pageObjNums.push(4 + i * 3);
@@ -188,7 +192,9 @@ export function buildExactPrintPdfBlob(
     const contentObj = 5 + i * 3;
     const imgObj = 6 + i * 3;
     const imgBytes = page.cmykCompressedData ?? dataUrlToBytes(page.jpegDataUrl);
-    const imgColorSpace = page.cmykCompressedData ? '/DeviceCMYK' : '/DeviceRGB';
+    const imgColorSpace = page.cmykIccProfileCompressedData
+      ? `[/ICCBased ${iccProfileObj} 0 R]`
+      : page.cmykCompressedData ? '/DeviceCMYK' : '/DeviceRGB';
     const imgFilter = page.cmykCompressedData ? '/FlateDecode' : '/DCTDecode';
 
     // Exact physical page dimensions in PDF points (defaults to A4)
@@ -234,6 +240,19 @@ export function buildExactPrintPdfBlob(
         `/ColorSpace ${imgColorSpace} /BitsPerComponent 8 /Filter ${imgFilter} /Length ${imgBytes.length} >>\nstream\n`
     );
     pushBytes(imgBytes);
+    pushStr('\nendstream');
+    endObj();
+  }
+
+  // Embed the CMYK output profile once and reference it from the image color space.
+  if (hasIccProfile) {
+    const profile = pages.find((page) => page.cmykIccProfileCompressedData)?.cmykIccProfileCompressedData;
+    if (!profile || pages.some((page) => !!page.cmykCompressedData !== !!page.cmykIccProfileCompressedData)) {
+      throw new Error('Every CMYK page must have a matching embedded ICC profile');
+    }
+    startObj(iccProfileObj);
+    pushStr(`<< /N 4 /Alternate /DeviceCMYK /Filter /FlateDecode /Length ${profile.length} >>\nstream\n`);
+    pushBytes(profile);
     pushStr('\nendstream');
     endObj();
   }
