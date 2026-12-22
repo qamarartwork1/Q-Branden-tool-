@@ -137,6 +137,31 @@ export function PrintLabWorkspace({
     setSettings((prev) => ({ ...prev, [key]: val }));
   };
 
+  const applyFaithfulPosterPreset = () => {
+    setSettings((prev) => ({
+      ...prev,
+      sizePresetId: 'a5',
+      orientation: 'portrait',
+      targetDpi: 300,
+      bleedMm: 3,
+      fitMode: 'contain_blur',
+      showCropMarks: true,
+      showSafeZone: true,
+      showColorBar: true,
+      denoise: false,
+      sharpenAmount: 22,
+      brightness: 100,
+      contrast: 100,
+      saturation: 100,
+      warmth: 0,
+      gamma: 1,
+      grayscale: false,
+      inkWarning: false,
+    }));
+    setLastExportInfo(null);
+    onNotify('تم تفعيل حفظ التكوين: لا قص ولا إعادة ترتيب؛ خلفية ممتدة، A5، 300 DPI، وبليد 3 مم.');
+  };
+
   const handleFile = (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
@@ -186,8 +211,12 @@ export function PrintLabWorkspace({
       }`;
       setLastExportInfo(label);
       onNotify(`تم تجهيز وتنزيل ملف الطباعة (${label})`);
-    } catch {
-      onNotify('حدث خطأ أثناء تجهيز الملف — جرب خفض DPI إلى 300.');
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('CMYK compression')) {
+        onNotify('متصفحك لا يدعم تجهيز CMYK هنا؛ لم يُنزّل PDF. استخدم متصفحاً حديثاً أو اطلب ملف المطبعة اللوني.');
+      } else {
+        onNotify('حدث خطأ أثناء تجهيز الملف — جرب خفض DPI إلى 300.');
+      }
     } finally {
       setExporting(null);
     }
@@ -274,6 +303,28 @@ export function PrintLabWorkspace({
           </div>
         </div>
 
+        {/* One-tap, source-preserving poster setup */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-wash-deep/20 bg-sky-50 px-4 py-3">
+          <div className="min-w-[230px] flex-1">
+            <p className="text-sm font-extrabold text-wash-navy">حفظ تصميم البوستر الأصلي</p>
+            <p className="mt-1 text-xs leading-5 text-slate-600">
+              يحافظ على النسبة وكل العناصر، من غير قص أو إعادة ترتيب. يوسّع الخلفية فقط حول التصميم.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={!sourceImg || loadingSource || !!exporting}
+            onClick={applyFaithfulPosterPreset}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-wash-deep px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-wash-sky disabled:opacity-50 cursor-pointer whitespace-nowrap"
+          >
+            <Sparkles className="h-4 w-4" />
+            <span>حفظ التكوين · A5 · 300 DPI · بليد 3 مم</span>
+          </button>
+          <p className="w-full text-[11px] leading-5 text-slate-600">
+            عند رفع صورة مسطّحة، يظل النص والرمز نقطيّين؛ التكبير لا يستعيد تفاصيل غير موجودة ولا يحوّلها إلى مسارات.
+          </p>
+        </div>
+
         {/* Live Prepress Spec Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-wash-line bg-white px-4 py-2.5 text-xs">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700">
@@ -297,7 +348,12 @@ export function PrintLabWorkspace({
             </span>
             {spec.upscaleRatio > 1.05 && (
               <span className="font-bold text-indigo-700 tabular-nums">
-                تكبير: {spec.upscaleRatio}×
+                تكبير: {spec.upscaleRatio.toFixed(2)}×
+              </span>
+            )}
+            {sourceImg && (
+              <span className="font-bold text-amber-800 tabular-nums">
+                دقة تفاصيل الأصل عند المقاس: {spec.sourceEffectiveDpi} DPI
               </span>
             )}
           </div>
@@ -482,7 +538,7 @@ export function PrintLabWorkspace({
               ) : (
                 <Download className="h-4 w-4" />
               )}
-              <span>PDF جاهز للمطبعة ({spec.trimWidthMm}×{spec.trimHeightMm} مم)</span>
+              <span>PDF CMYK عام ({spec.trimWidthMm}×{spec.trimHeightMm} مم)</span>
             </button>
 
             <button
@@ -524,11 +580,16 @@ export function PrintLabWorkspace({
               ) : (
                 <FileCode2 className="h-4 w-4" />
               )}
-              <span>SVG بمليمتر حقيقي</span>
+              <span>SVG بإطار مقاس حقيقي · الرسم المرفوع يظل نقطياً</span>
             </button>
           </div>
 
-          {lastExportInfo && (
+            <p className="mt-3 text-[11px] leading-5 text-amber-800">
+              تحويل PDF إلى DeviceCMYK عام، من غير ملف ICC خاص بالمطبعة. اسأل المطبعة عن ملفها اللوني قبل الإنتاج.
+              النص والأشكال في الصورة المرفوعة تظل نقطية؛ لا توجد طبقات أصلية يمكن تحويلها لمسارات.
+            </p>
+
+            {lastExportInfo && (
             <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">
               <Check className="h-4 w-4 shrink-0" />
               <span>آخر تصدير: {lastExportInfo}</span>
