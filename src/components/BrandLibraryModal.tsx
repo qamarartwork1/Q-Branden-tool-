@@ -95,7 +95,7 @@ export function BrandLibraryModal({
     const label = newName.trim() || (currentData.businessName.trim() ? `${currentData.businessName} — هوية جديدة` : 'هوية جديدة');
     onSaveNew(label, newCategory);
     setNewName('');
-    flash(`تم حفظ "${label}" في مكتبة الهويات.`);
+    flash(`تم حفظ "${label}" في العناصر.`);
   };
 
   const handleExportJson = () => {
@@ -110,7 +110,7 @@ export function BrandLibraryModal({
     a.click();
     document.body.removeChild(a);
     window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-    flash('تم تصدير مكتبة الهويات كملف JSON احتياطي.');
+    flash('تم تنزيل نسخة احتياطية من العناصر بصيغة JSON.');
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -166,10 +166,10 @@ export function BrandLibraryModal({
                 id="library-modal-title"
                 className="font-display text-lg font-black text-wash-navy"
               >
-                مكتبة الهويات — <span dir="ltr">Q Branding tool</span>
+                العناصر — <span dir="ltr">Q Branding tool</span>
               </h2>
               <p className="text-xs text-slate-600">
-                احفظ هويات عملائك (الألوان، الخطوط، التايبوجرافي، البيانات، وتخطيط البوستر) وطبّق أي هوية بضغطة واحدة.
+                احفظ ألوان كل عميل وخطوطه وبياناته وتصميم البوستر، وبعدها طبّق الهوية بضغطة واحدة.
               </p>
             </div>
           </div>
@@ -181,7 +181,7 @@ export function BrandLibraryModal({
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-wash-line bg-white px-3 py-1.5 text-xs font-bold text-wash-navy transition-colors hover:border-wash-sky cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>تصدير</span>
+              <span>تنزيل نسخة احتياطية</span>
             </button>
             <button
               type="button"
@@ -201,7 +201,7 @@ export function BrandLibraryModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="إغلاق مكتبة الهويات"
+              aria-label="إغلاق نافذة العناصر"
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-wash-line bg-white text-slate-600 transition-colors hover:border-wash-sky hover:text-wash-navy cursor-pointer"
             >
               <X className="h-5 w-5" />

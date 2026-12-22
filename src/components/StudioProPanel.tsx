@@ -141,9 +141,9 @@ export function StudioProPanel({
   const handleExportLogoSvg = () => {
     const ok = downloadStandaloneLogoSvg(data, 'gold');
     if (ok) {
-      onNotify('تم تصدير الشعار كملف SVG فيكتور مفتوح لبرنامج Illustrator.');
+      onNotify('تم تنزيل الشعار بصيغة SVG. تقدر تفتحه في Illustrator وتعدّله.');
     } else {
-      onNotify('اختر شعاراً أو ارفع شعاراً أولاً لتصديره كـ SVG.');
+      onNotify('اختار شعار أو ارفعه الأول قبل تنزيله بصيغة SVG.');
     }
   };
 
@@ -505,7 +505,7 @@ export function StudioProPanel({
               className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-wash-deep bg-sky-50/70 px-3 py-2 text-xs font-bold text-wash-deep transition-colors hover:bg-sky-100 cursor-pointer"
             >
               <FileCode2 className="h-3.5 w-3.5" />
-              <span>تصدير الشعار SVG فيكتور (Illustrator)</span>
+              <span>تنزيل الشعار بصيغة SVG (Illustrator)</span>
             </button>
 
             <div className="grid grid-cols-2 gap-1.5">

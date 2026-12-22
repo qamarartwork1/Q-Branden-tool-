@@ -88,9 +88,9 @@ export function PrintPreviewModal({
     try {
       const blob = await generatePdf();
       triggerBlobDownload(blob, pdfFilename);
-      setStatusMsg('تم تحميل ملف PDF الجاهز للطباعة بمقاس A4 حقيقي.');
+      setStatusMsg('تم تنزيل PDF جاهز للطباعة بمقاس A4.');
     } catch {
-      setStatusMsg('حدث خطأ أثناء إنشاء ملف PDF. جرّب تحميل صورة PNG.');
+      setStatusMsg('حصلت مشكلة في إنشاء PDF. جرّب تنزيل صورة بصيغة PNG.');
     } finally {
       setBusyPdf(false);
     }
@@ -128,8 +128,8 @@ export function PrintPreviewModal({
     });
     setStatusMsg(
       pages.length > 1
-        ? 'تم تحميل صفحتي الورقة A4 بصيغة PNG.'
-        : 'تم تحميل صورة الورقة A4 بصيغة PNG.'
+        ? 'تم تنزيل صفحتي الطباعة بصيغة PNG.'
+        : 'تم تنزيل ورقة A4 بصيغة PNG.'
     );
   };
 
@@ -192,7 +192,7 @@ export function PrintPreviewModal({
               ) : (
                 <FileText className="h-4 w-4" />
               )}
-              <span>تحميل PDF جاهز للطباعة (A4)</span>
+              <span>تنزيل PDF جاهز للطباعة (A4)</span>
             </button>
 
             {canShareFiles && (
@@ -214,14 +214,14 @@ export function PrintPreviewModal({
               className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-wash-line bg-white px-3.5 py-2 text-xs font-bold text-wash-navy transition-colors hover:border-wash-sky disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="h-4 w-4" />
-              <span>تحميل PNG</span>
+              <span>تنزيل PNG</span>
             </button>
           </div>
 
           {isEmbedded && (
             <p className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-900">
-              لو لم تفتح نافذة الطابعة تلقائياً داخل المعاينة المدمجة، اضغط{' '}
-              <span className="underline">تحميل PDF جاهز للطباعة (A4)</span> وافتحه للطباعة
+              لو نافذة الطباعة ما فتحتش تلقائيًا، اضغط{' '}
+              <span className="underline">تنزيل PDF جاهز للطباعة (A4)</span> وافتحه للطباعة
               مباشرة بالمقاس الحقيقي 100%.
             </p>
           )}
