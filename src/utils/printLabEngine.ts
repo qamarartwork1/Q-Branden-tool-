@@ -1,4 +1,4 @@
-import { buildExactPrintPdfBlob, pngDataUrlToJpegPage, triggerBlobDownload } from './pdfExport';
+import { buildExactPrintPdfBlob, canvasToGenericCmykCompressed, triggerBlobDownload } from './pdfExport';
 import { downloadCanvasAsPrintPng } from './pngDpi';
 
 export type PrintLabPresetId =
@@ -242,6 +242,7 @@ export interface PrintLabComputedSpec {
   requestedDpi: PrintLabDpi;
   wasCapped: boolean;
   upscaleRatio: number;
+  sourceEffectiveDpi: number;
   qualityLabel: string;
   qualityTone: 'emerald' | 'sky' | 'amber' | 'rose';
 }
@@ -292,28 +293,38 @@ export function computePrintLabSpec(
   const targetPixelHeight = Math.max(400, Math.round(rawH * scaleDown));
   const effectiveDpi = Math.round((targetPixelWidth / (totalWidthMm / 25.4)) * 10) / 10;
   const wasCapped = scaleDown < 0.99;
-
-  // Compute source sharpness ratio relative to print target
-  const upscaleRatio =
+  const bleedPixelWidth =
+    bleedMm > 0 && totalWidthMm > 0
+      ? (targetPixelWidth * bleedMm) / totalWidthMm
+      : 0;
+  const bleedPixelHeight =
+    bleedMm > 0 && totalHeightMm > 0
+      ? (targetPixelHeight * bleedMm) / totalHeightMm
+      : 0;
+  const containWidth = targetPixelWidth - bleedPixelWidth * 2;
+  const containHeight = targetPixelHeight - bleedPixelHeight * 2;
+  const fitScale =
     srcWidth > 0 && srcHeight > 0
-      ? Math.max(targetPixelWidth / srcWidth, targetPixelHeight / srcHeight)
+      ? settings.fitMode === 'cover'
+        ? Math.max(targetPixelWidth / srcWidth, targetPixelHeight / srcHeight)
+        : Math.min(containWidth / srcWidth, containHeight / srcHeight)
       : 1;
-
-  // Quality verdict considers both effective output DPI and source resolution sufficiency
-  const srcEffectiveDpi =
+  const upscaleRatio = fitScale;
+  // Report source detail at the image's actual placed print size, not the canvas DPI.
+  const sourceEffectiveDpi =
     srcWidth > 0 && srcHeight > 0
-      ? Math.min(srcWidth / (totalWidthMm / 25.4), srcHeight / (totalHeightMm / 25.4))
+      ? Math.round((effectiveDpi / Math.max(0.0001, fitScale)) * 10) / 10
       : effectiveDpi;
 
   let qualityLabel = 'ممتاز للطباعة الفاخرة';
   let qualityTone: PrintLabComputedSpec['qualityTone'] = 'emerald';
-  if (effectiveDpi >= 280 && srcEffectiveDpi >= 180) {
+  if (effectiveDpi >= 280 && sourceEffectiveDpi >= 180) {
     qualityLabel = 'ممتاز للطباعة الاحترافية';
     qualityTone = 'emerald';
-  } else if (effectiveDpi >= 180 && srcEffectiveDpi >= 110) {
+  } else if (effectiveDpi >= 180 && sourceEffectiveDpi >= 110) {
     qualityLabel = 'جيد جداً — جاهز للمطبعة';
     qualityTone = 'sky';
-  } else if (effectiveDpi >= 110 && srcEffectiveDpi >= 65) {
+  } else if (effectiveDpi >= 110 && sourceEffectiveDpi >= 65) {
     qualityLabel = 'مقبول للمسافات (يفضّل تفعيل الحدة)';
     qualityTone = 'amber';
   } else {
@@ -333,6 +344,7 @@ export function computePrintLabSpec(
     requestedDpi: settings.targetDpi,
     wasCapped,
     upscaleRatio: Math.round(upscaleRatio * 100) / 100,
+    sourceEffectiveDpi,
     qualityLabel,
     qualityTone,
   };
@@ -599,14 +611,22 @@ export function renderPrintLabCanvas(
   }
 
   // Compute placement rect
+  const bleedPxX =
+    spec.bleedMm > 0 ? (outW * spec.bleedMm) / spec.totalWidthMm : 0;
+  const bleedPxY =
+    spec.bleedMm > 0 ? (outH * spec.bleedMm) / spec.totalHeightMm : 0;
+  const fitAreaW = settings.fitMode === 'cover' ? outW : outW - bleedPxX * 2;
+  const fitAreaH = settings.fitMode === 'cover' ? outH : outH - bleedPxY * 2;
+  const fitOriginX = settings.fitMode === 'cover' ? 0 : bleedPxX;
+  const fitOriginY = settings.fitMode === 'cover' ? 0 : bleedPxY;
   const fitScale =
     settings.fitMode === 'cover'
       ? Math.max(outW / srcW, outH / srcH)
-      : Math.min(outW / srcW, outH / srcH);
+      : Math.min(fitAreaW / srcW, fitAreaH / srcH);
   const drawW = Math.round(srcW * fitScale);
   const drawH = Math.round(srcH * fitScale);
-  const drawX = Math.round((outW - drawW) / 2);
-  const drawY = Math.round((outH - drawH) / 2);
+  const drawX = Math.round(fitOriginX + (fitAreaW - drawW) / 2);
+  const drawY = Math.round(fitOriginY + (fitAreaH - drawH) / 2);
 
   // Progressive high-quality upscaling pass
   const scaled = drawProgressiveScaled(sourceImg, drawW, drawH);
@@ -724,18 +744,22 @@ export async function exportPrintLabPdf(
     bypassEnhancements: false,
   });
 
-  // PDF 1.4 safe JPEG page at 0.99 quality with exact mm /MediaBox, /BleedBox, /TrimBox, /ArtBox
-  const jpegPage = await pngDataUrlToJpegPage(canvas.toDataURL('image/png', 1.0), 0.99);
+  // CMYK raster XObject, exact physical page size, and PDF Trim/Bleed boxes.
+  // This uses generic DeviceCMYK separation, not a printer-specific ICC profile.
+  const cmykCompressedData = await canvasToGenericCmykCompressed(canvas);
   const blob = buildExactPrintPdfBlob(
     [
       {
-        ...jpegPage,
+        jpegDataUrl: '',
+        cmykCompressedData,
+        widthPx: canvas.width,
+        heightPx: canvas.height,
         pageWidthMm: spec.totalWidthMm,
         pageHeightMm: spec.totalHeightMm,
         bleedMm: spec.bleedMm,
       },
     ],
-    { title: `${baseName} — ${spec.trimWidthMm}x${spec.trimHeightMm}mm ${spec.effectiveDpi}DPI` }
+    { title: `${baseName} — ${spec.trimWidthMm}x${spec.trimHeightMm}mm ${spec.effectiveDpi}DPI — Generic DeviceCMYK` }
   );
 
   triggerBlobDownload(

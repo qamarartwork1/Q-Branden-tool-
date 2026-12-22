@@ -35,6 +35,8 @@ export interface PdfPageInput {
   jpegDataUrl: string;
   widthPx: number;
   heightPx: number;
+  /** Optional zlib-compressed 8-bit CMYK pixels, used for a generic DeviceCMYK image XObject. */
+  cmykCompressedData?: Uint8Array;
   pageWidthMm?: number;
   pageHeightMm?: number;
   bleedMm?: number;
@@ -57,6 +59,44 @@ export function buildA4PdfBlob(pages: PdfPageInput[]): Blob {
 
 export interface PdfBuildOptions {
   title?: string;
+}
+
+/**
+ * Convert a fully-rendered opaque canvas to generic DeviceCMYK pixels and zlib-compress it.
+ * This is not an ICC-managed separation. Printers may require their own output profile.
+ */
+export async function canvasToGenericCmykCompressed(canvas: HTMLCanvasElement): Promise<Uint8Array> {
+  if (typeof CompressionStream === 'undefined') {
+    throw new Error('CMYK PDF compression is unavailable in this browser');
+  }
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) throw new Error('Canvas is unavailable');
+
+  const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const cmyk = new Uint8Array(new ArrayBuffer(canvas.width * canvas.height * 4));
+  for (let i = 0, j = 0; i < rgba.length; i += 4, j += 4) {
+    const r = rgba[i] / 255;
+    const g = rgba[i + 1] / 255;
+    const b = rgba[i + 2] / 255;
+    const k = 1 - Math.max(r, g, b);
+    let c = 0;
+    let m = 0;
+    let y = 0;
+    if (k < 0.999999) {
+      const chroma = 1 - k;
+      c = (1 - r - k) / chroma;
+      m = (1 - g - k) / chroma;
+      y = (1 - b - k) / chroma;
+    }
+    cmyk[j] = Math.round(Math.max(0, Math.min(1, c)) * 255);
+    cmyk[j + 1] = Math.round(Math.max(0, Math.min(1, m)) * 255);
+    cmyk[j + 2] = Math.round(Math.max(0, Math.min(1, y)) * 255);
+    cmyk[j + 3] = Math.round(k * 255);
+  }
+
+  const input = new Blob([cmyk.buffer], { type: 'application/octet-stream' });
+  const compressed = input.stream().pipeThrough(new CompressionStream('deflate'));
+  return new Uint8Array(await new Response(compressed).arrayBuffer());
 }
 
 /**
@@ -137,7 +177,7 @@ export function buildExactPrintPdfBlob(
   pushStr(
     `<< /Title (${safeAscii(options?.title || 'Q Branding tool - Press Ready PDF')}) ` +
       `/Creator (Q Branding tool) ` +
-      `/Producer (Q Branding CMYK Prepress Engine) ` +
+      `/Producer (Q Branding Print PDF Export) ` +
       `/CreationDate (${pdfDate}) >>`
   );
   endObj();
@@ -147,7 +187,9 @@ export function buildExactPrintPdfBlob(
     const pageObj = 4 + i * 3;
     const contentObj = 5 + i * 3;
     const imgObj = 6 + i * 3;
-    const imgBytes = dataUrlToBytes(page.jpegDataUrl);
+    const imgBytes = page.cmykCompressedData ?? dataUrlToBytes(page.jpegDataUrl);
+    const imgColorSpace = page.cmykCompressedData ? '/DeviceCMYK' : '/DeviceRGB';
+    const imgFilter = page.cmykCompressedData ? '/FlateDecode' : '/DCTDecode';
 
     // Exact physical page dimensions in PDF points (defaults to A4)
     const ptW = page.pageWidthMm ? page.pageWidthMm * MM_TO_PT : A4_PT_W;
@@ -189,7 +231,7 @@ export function buildExactPrintPdfBlob(
     startObj(imgObj);
     pushStr(
       `<< /Type /XObject /Subtype /Image /Width ${page.widthPx} /Height ${page.heightPx} ` +
-        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`
+        `/ColorSpace ${imgColorSpace} /BitsPerComponent 8 /Filter ${imgFilter} /Length ${imgBytes.length} >>\nstream\n`
     );
     pushBytes(imgBytes);
     pushStr('\nendstream');
